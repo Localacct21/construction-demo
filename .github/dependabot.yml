@@ -1,0 +1,8 @@
+# Keeps the GitHub Actions used by the CodeQL workflow up to date.
+# The site itself has no package manager: three.js is vendored on purpose (see docs/DECISIONS.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

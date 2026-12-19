@@ -1,0 +1,49 @@
+# CodeQL code scanning (GitHub's own security checker).
+# Checks the site's JavaScript for security problems.
+# Runs on every push to main, on pull requests, and once a week.
+# Results show under the repo's Security tab > Code scanning, and the step
+# "List findings" prints a short summary in the run log as well.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze JavaScript
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          # three.js is a vendored third-party library; scan our own code
+          config: |
+            paths-ignore:
+              - vendor
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:javascript-typescript
+          output: sarif-results
+      - name: List findings
+        if: always()
+        run: |
+          for f in sarif-results/*.sarif; do
+            echo "== $f"
+            jq -r '.runs[].results[] | "\(.level // "warning")  \(.ruleId)  \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)  \(.message.text | gsub("\n"; " "))"' "$f"
+            echo "total: $(jq '[.runs[].results[]] | length' "$f")"
+          done
