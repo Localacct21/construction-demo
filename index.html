@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ironbark Hollow Builders</title>
+<meta name="claude:search" content="A demo website for a fictional home builder, Ironbark Hollow Builders. Visitors can walk through a 3D house in the browser, switch between foundation, framing and finished stages, take a guided tour, browse sample projects, preview jobsite video and fill in a demo estimate form. Dark charcoal bands with a hi-vis orange accent, like a modern contractor or design-build firm site.">
+<meta name="description" content="Demo construction company website with an in-browser 3D walkthrough. Fictional company.">
+<meta name="theme-color" content="#1b1d20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Ironbark Hollow Builders, home">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#ff5a1f"/><path d="M7 21 20 10l13 11" fill="none" stroke="#1b1d20" stroke-width="4" stroke-linejoin="round"/><path d="M12 31h16M15 24h10M20 24v7" stroke="#1b1d20" stroke-width="4"/></svg>
+      <span>Ironbark Hollow<small>Builders</small></span>
+    </a>
+    <nav aria-label="Main"><div class="scroll">
+      <a href="#walkthrough">3D walkthrough</a><a href="#services">Services</a><a href="#process">Process</a><a href="#projects">Projects</a><a href="#video">On site</a><a href="#contact">Contact</a>
+    </div></nav>
+    <a class="btn solid" href="#contact">Get an estimate</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="walkthrough">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Walk through your home before we pour the slab.</h1>
+        <p>We model every build in 3D first. You walk the rooms on your phone, change your mind for free, and we build exactly what you approved.</p>
+        <div class="ctas">
+          <a class="btn solid" href="#contact">Start your project</a>
+          <a class="btn" href="#projects">See sample projects</a>
+        </div>
+        <p class="note">Ironbark Hollow Builders is a fictional company. This site is a demo of what a builder's website can do.</p>
+      </div>
+
+      <div id="viewer" data-mode="orbit" aria-label="Interactive 3D model of a house">
+        <canvas id="scene" tabindex="0" aria-label="3D house. Use the buttons to change view."></canvas>
+        <div id="viewer-loading">Loading 3D model…</div>
+
+        <div class="vbar top">
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" data-mode="orbit" aria-pressed="true">Orbit</button>
+            <button type="button" data-mode="walk" aria-pressed="false">Walk</button>
+            <button type="button" data-mode="tour" aria-pressed="false">Tour</button>
+          </div>
+          <span class="spacer"></span>
+          <button type="button" class="chip" id="expand" aria-pressed="false">Expand</button>
+        </div>
+        <div id="hud-room" hidden></div>
+        <div class="joy" hidden><i></i></div>
+
+        <div class="vbar bottom">
+          <div class="seg" role="group" aria-label="Construction stage">
+            <button type="button" data-phase="foundation" aria-pressed="false">Foundation</button>
+            <button type="button" data-phase="framing" aria-pressed="false">Framing</button>
+            <button type="button" data-phase="finished" aria-pressed="true">Finished</button>
+          </div>
+          <button type="button" class="chip" id="timelapse">Build it</button>
+          <button type="button" class="chip" id="roof-toggle" aria-pressed="true">Roof</button>
+          <div id="zooms"><button type="button" class="chip" id="zoom-in" aria-label="Zoom in">+</button><button type="button" class="chip" id="zoom-out" aria-label="Zoom out">−</button></div>
+          <div id="hud-help"></div>
+        </div>
+        <div class="tour-bar"><i></i></div>
+
+        <div class="fallback">
+          <svg viewBox="0 0 520 400" role="img" aria-label="Floor plan of the demo house">
+            <rect x="20" y="20" width="480" height="360" fill="#fff" stroke="#1b1d20" stroke-width="8"/>
+            <path d="M300 20v128M300 172v100M300 296v84M300 200h200" stroke="#1b1d20" stroke-width="5" fill="none"/>
+            <rect x="196" y="374" width="40" height="12" fill="#fff"/><rect x="220" y="14" width="72" height="12" fill="#fff"/>
+            <g font-family="Archivo,Arial,sans-serif" font-weight="700" font-size="17" fill="#1b1d20">
+              <text x="60" y="80">Kitchen</text><text x="150" y="215">Dining</text><text x="60" y="320">Living room</text>
+              <text x="330" y="320">Primary bedroom</text><text x="360" y="110">Bath</text>
+            </g>
+            <g fill="#34404a"><rect x="28" y="28" width="176" height="24"/><rect x="66" y="88" width="88" height="40"/></g>
+          </svg>
+          <p><b>The 3D walkthrough needs WebGL, which this browser has turned off.</b> Here is the floor plan instead. Most phones and computers from the last several years can show the 3D view; try updating your browser or turning on hardware acceleration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>What we build</h2>
+      <p class="lead">One crew from first sketch to final walkthrough, with a 3D model of your project at every step.</p>
+      <div class="services" id="svc-list"></div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="wrap">
+      <h2>A custom home in about ten months</h2>
+      <p class="lead">Typical timeline for a 2,000 to 2,800 sq ft home. Permits and weather move the dates; your 3D walkthrough happens before anything is ordered.</p>
+      <div class="gantt" id="gantt"></div>
+      <div class="axis" aria-hidden="true"><span>Month 1</span><span>Month 5</span><span>Month 10</span></div>
+      <p class="note" style="color:#c2d3ea;margin-top:18px">Sample timeline for this demo.</p>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Recent projects</h2>
+      <p class="lead">Tap a project to see its colors on the 3D house above.</p>
+      <div class="cnav"><button type="button" id="prev" aria-label="Previous project">‹</button><button type="button" id="next" aria-label="Next project">›</button></div>
+      <div class="carousel" id="carousel" tabindex="0" aria-label="Projects"></div>
+      <p class="note">Sample projects for this demo. Names, sizes and timelines are made up.</p>
+    </div>
+  </section>
+
+  <section class="video" id="video">
+    <div class="wrap">
+      <h2>On site, every week</h2>
+      <p class="lead">Drone flyovers and jobsite clips go here, so clients can watch their build without driving out.</p>
+      <div class="vgrid">
+        <div class="vframe" id="vframe">
+          <video id="vid" playsinline muted loop controls preload="metadata" data-src=""></video>
+          <div class="ph">
+            <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="160" height="90" fill="#2a2e33"/><rect y="62" width="160" height="28" fill="#3a3326"/>
+              <g fill="none" stroke="#d9b27c" stroke-width="1.2"><path d="M40 62V38h56v24M40 38l28-16 28 16M47 38v24M54 38v24M61 38v24M68 38v24M75 38v24M82 38v24M89 38v24"/></g>
+              <g stroke="#f2b705" stroke-width="1.6" fill="none"><path d="M124 62V14M100 14h40M124 14l-24 0M106 14v14"/></g>
+            </svg>
+            <div>
+              <h3>Your jobsite footage goes here</h3>
+              <p class="note" style="color:#c9cbcf;margin:0 auto 14px">No clip is loaded in this demo. Pick a video from your phone or computer to see how it looks here. It stays on your device.</p>
+              <span class="file btn solid">Preview a clip<input type="file" id="vfile" accept="video/*" aria-label="Choose a video to preview"></span>
+            </div>
+          </div>
+        </div>
+        <div class="vside">
+          <h3>What clients see</h3>
+          <ul>
+            <li>A short clip from each week of the build</li>
+            <li>Drone passes over the lot at the key stages</li>
+            <li>Plays inline on iPhone, Android and desktop browsers</li>
+          </ul>
+          <p class="note" style="color:#9a9ea4">For the live site, use an MP4 (H.264) clip under about 20 MB so it plays on every phone. Placeholder in this demo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <h2>Tell us about your project</h2>
+        <p class="lead">We reply within two business days with a rough number and a time to walk your lot.</p>
+        <div class="facts">
+          <div><b>Phone</b><span>(555) 010-0142</span></div>
+          <div><b>Email</b><span>hello@example.com</span></div>
+          <div><b>Hours</b><span>Mon to Fri, 7 AM to 5 PM</span></div>
+        </div>
+        <p class="note" style="margin-top:16px">Placeholder contact details for this demo.</p>
+      </div>
+      <form id="estimate" novalidate>
+        <label>Name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label>Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label>Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel"></label>
+        <label>Project type<select id="f-type" name="type"><option>New custom home</option><option>Addition</option><option>Renovation</option><option>Light commercial</option><option>Not sure yet</option></select></label>
+        <label class="full">Rough budget<select id="f-budget" name="budget"><option>Under $100k</option><option>$100k to $250k</option><option>$250k to $500k</option><option>$500k and up</option><option>Not sure yet</option></select></label>
+        <label class="full">What are you planning?<textarea id="f-msg" name="message" placeholder="A three-bedroom single-story home on a sloped lot…"></textarea></label>
+        <div class="full"><button class="btn solid" type="submit">Send request</button></div>
+        <div class="sent" id="sent" hidden role="status">Thanks! This is a demo, so nothing was sent. On the live site this form would email the builder.</div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:#fff">Ironbark Hollow Builders</b> is a fictional company. Demo site built by Localacct21.</p>
+    <p>3D model drawn in code with <a href="https://threejs.org">three.js</a> (MIT license).</p>
+  </div>
+</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/house.js"></script>
+<script src="js/walkthrough.js"></script>
+<script src="js/site.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
