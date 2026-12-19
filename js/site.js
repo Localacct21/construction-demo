@@ -70,8 +70,11 @@
   const vid = $('vid'), vframe = $('vframe'), hv = $('hero-vid'), hero = document.querySelector('.hero');
   const SAMPLE = vid.dataset.src || '';
   let lastUrl = '';
+  // security: the player only takes the bundled clip or the browser's own blob: link for a picked file (CodeQL js/xss-through-dom)
+  const safeMedia = u => /^(blob:[^\s"'<>]+|media\/[a-z0-9_-]+\.mp4)$/i.test(u) ? u : '';
   const showVideo = src => {
-    vid.src = src;
+    src = safeMedia(src); if (!src) return;
+    vid.setAttribute('src', src);
     vframe.classList.add('has-video');
     const p = vid.play();
     if (p && p.catch) p.catch(() => { /* autoplay refused: the controls are there */ });
@@ -84,7 +87,7 @@
   };
   $('vfile').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
-    if (!f) return;
+    if (!f || !/^video\//.test(f.type)) return;
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(f);
     showVideo(lastUrl);

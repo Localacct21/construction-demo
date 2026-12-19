@@ -60,7 +60,7 @@ window.IHB_LOOKS = [
 
   var start = byId(params.get('look')) || LOOKS[0];
   var h = parseInt(params.get('house'), 10);
-  var S = window.IHB_STATE = { look: start.id, house: isNaN(h) ? -1 : h, biz: params.get('biz') || '' };
+  var S = window.IHB_STATE = { look: start.id, house: isNaN(h) ? -1 : h, biz: /^[a-z]{1,20}$/.test(params.get('biz') || '') ? params.get('biz') : '' };   // letters only: it ends up in links and the email
   html.setAttribute('data-look', start.id);
   loadFonts(start.fontQ);
 
@@ -288,9 +288,11 @@ window.IHB_LOOKS = [
       var f = this.files && this.files[0];
       if (!f || !/^image\//.test(f.type)) return;
       if (lastLogo) URL.revokeObjectURL(lastLogo);
-      lastLogo = ME.logo = URL.createObjectURL(f);
+      var u = URL.createObjectURL(f);
+      if (!/^blob:[^\s"'<>]+$/.test(u)) return;   // security: only the browser's own blob: link, never page text (CodeQL js/xss-through-dom)
+      lastLogo = ME.logo = u;
       var img = $('biz-logo'), svg = document.querySelector('.logo svg');
-      if (img) { img.src = ME.logo; img.hidden = false; }
+      if (img) { img.setAttribute('src', u); img.hidden = false; }
       if (svg) svg.style.display = 'none';
     });
     var inkFor = function (hex) {
