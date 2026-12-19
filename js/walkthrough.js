@@ -371,11 +371,28 @@
     }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('nogl'); });
 
-    /* palettes from the projects section */
-    window.ihbPalette = pal => {
+    /* looks from the style menu: sky, fog, accent and the look's own house colors (or a project's) */
+    const setHouse = pal => {
       house.mats.siding.color.set(pal.siding);
       house.mats.roof.color.set(pal.roof);
       house.mats.trim.color.set(pal.trim);
+    };
+    const applyLook = (id, pal) => {
+      const L = (window.IHB_LOOKS || []).find(l => l.id === id);
+      if (!L) return;
+      const t = L.three;
+      scene.background.set(t.sky);
+      scene.fog.color.set(t.sky);
+      house.mats.orange.color.set(t.accent);
+      setHouse(pal || t);
+    };
+    window.ihbLook = applyLook;
+    window.ihbAccent = c => house.mats.orange.color.set(c);
+    applyLook(document.documentElement.getAttribute('data-look'));
+
+    /* palettes from the projects section */
+    window.ihbPalette = pal => {
+      setHouse(pal);
       setMode('orbit'); setPhase('finished', true);
       S.orbit.theta = 0.7; S.orbit.r = 24; S.orbit.idle = 0;
     };

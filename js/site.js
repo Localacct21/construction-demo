@@ -15,6 +15,20 @@
   ];
   $('svc-list').innerHTML = services.map(s => `<article class="svc">${icon(s[2])}<h3>${s[0]}</h3><p>${s[1]}</p></article>`).join('');
 
+  /* ticker under the hero */
+  const tick = ['Custom homes', '3D walkthroughs', 'Additions', 'Renovations', 'Site work', 'Light commercial', 'One crew, sketch to keys'];
+  const tickRow = tick.map(t => `<span>${t}</span><b aria-hidden="true">✦</b>`).join('');
+  $('ticker').innerHTML = `<div>${tickRow}</div><div>${tickRow}</div>`;
+
+  /* at-a-glance numbers, taken from the timeline and contact details on this page */
+  const stats = [
+    [10, '', 'months', 'for a typical custom home'],
+    [2, '', 'days', 'to hear back on an estimate'],
+    [3, 'D', '', 'model of every build, before we order a stud'],
+    [1, '', 'crew', 'from first sketch to final walkthrough']
+  ];
+  $('stats').innerHTML = stats.map(s => `<div class="stat rv"><b><span data-n="${s[0]}">${s[0]}</span>${s[1]}<small>${s[2]}</small></b><p>${s[3]}</p></div>`).join('');
+
   /* timeline: start week and length in weeks, out of 44 */
   const steps = [
     ['Site visit and estimate', 0, 1, '1 week'],
@@ -45,7 +59,7 @@
       win.push(`<rect x="${wx.toFixed(1)}" y="${top + 14}" width="16" height="22" fill="#a9cde6" stroke="${p.pal.trim}" stroke-width="2.5"/>`);
     }
     return `<svg viewBox="0 0 320 180" aria-hidden="true">
-      <rect width="320" height="180" fill="#cfe0ec"/><rect y="150" width="320" height="30" fill="#6f8f4e"/>
+      <rect class="sky" width="320" height="180" fill="#cfe0ec"/><rect y="150" width="320" height="30" fill="#6f8f4e"/>
       <circle cx="${p.w > 120 ? 40 : 280}" cy="128" r="20" fill="#4f7a3a"/><rect x="${p.w > 120 ? 37 : 277}" y="138" width="6" height="14" fill="#5b4130"/>
       <rect x="${x0}" y="${top}" width="${w}" height="${h}" fill="${p.pal.siding}"/>
       <path d="M${x0 - 8} ${top + 2}L${cx} ${peak}L${x1 + 8} ${top + 2}" fill="${p.pal.roof}" stroke="${p.pal.roof}" stroke-width="6" stroke-linejoin="round"/>
@@ -55,6 +69,13 @@
       <rect x="${x0 - 4}" y="${base - 2}" width="${w + 8}" height="5" fill="#9a968e"/>
     </svg>`;
   };
+  window.IHB_PROJECTS = projects;
+  /* a shared style link can carry a project's house colors: ?house=N */
+  const st = window.IHB_STATE;
+  if (st && st.house >= 0) {
+    if (projects[st.house]) { if (window.ihbLook) window.ihbLook(st.look, projects[st.house].pal); }
+    else st.house = -1;
+  }
   const car = $('carousel');
   car.innerHTML = projects.map((p, i) => `<article class="proj">${elev(p)}<div><h3>${esc(p.name)}</h3>
     <dl><dt>Type</dt><dd>${esc(p.type)}</dd><dt>Size</dt><dd>${esc(p.size)}</dd><dt>Build time</dt><dd>${esc(p.time)}</dd></dl>
@@ -64,6 +85,7 @@
     if (!b) return;
     const p = projects[+b.dataset.p];
     if (window.ihbPalette) window.ihbPalette(p.pal);
+    if (window.IHB) window.IHB.noteHouse(+b.dataset.p);
     document.getElementById('walkthrough').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   const stepBy = dir => {
@@ -94,6 +116,37 @@
     lastUrl = URL.createObjectURL(f);
     showVideo(lastUrl);
   });
+
+  /* hero background clip: same file as the video section; skipped for reduced motion and data saver */
+  const hv = $('hero-vid');
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saver = navigator.connection && navigator.connection.saveData;
+  if (hv && hv.dataset.src && !calm && !saver) {
+    hv.src = hv.dataset.src;
+    hv.addEventListener('playing', () => document.querySelector('.hero').classList.add('has-bg'), { once: true });
+    const pp = hv.play();
+    if (pp && pp.catch) pp.catch(() => { /* autoplay refused: the plain hero color stays */ });
+  }
+
+  /* reveal on scroll and count-up numbers */
+  const rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !calm) {
+    document.documentElement.classList.add('rv-on');
+    const count = el => {
+      const n = +el.dataset.n, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      el.textContent = '0'; requestAnimationFrame(step);
+    };
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      setTimeout(() => { e.target.style.transitionDelay = ''; }, 900);
+      e.target.querySelectorAll('[data-n]').forEach(count);
+      seen.unobserve(e.target);
+    }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    rv.forEach(el => seen.observe(el));
+    document.querySelectorAll('.svc,.proj').forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (i % 3) * 70 + 'ms'; seen.observe(el); });
+  }
 
   /* demo form */
   $('estimate').addEventListener('submit', e => {

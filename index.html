@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ironbark Hollow Builders</title>
-<meta name="claude:search" content="A demo website for a fictional home builder, Ironbark Hollow Builders. Visitors can walk through a 3D house in the browser, switch between foundation, framing and finished stages, take a guided tour, browse sample projects, preview jobsite video and fill in a demo estimate form. Dark charcoal bands with a hi-vis orange accent, like a modern contractor or design-build firm site.">
+<meta name="claude:search" content="A demo website for a fictional home builder, Ironbark Hollow Builders. Visitors can walk through a 3D house in the browser, switch between foundation, framing and finished stages, take a guided tour, browse sample projects, preview jobsite video and fill in a demo estimate form. It comes in seven complete styles (Hi-Vis, Heritage, Coastal, Blueprint, Luxe, Job Site, Timber) picked from a Styles button, and a visitor can copy or send their chosen style. The hero plays jobsite footage behind the headline, with a scrolling services strip, big at-a-glance numbers and a bold call-to-action band. Like a website template picker for contractors.">
 <meta name="description" content="Demo construction company website with an in-browser 3D walkthrough. Fictional company.">
 <meta name="theme-color" content="#1b1d20">
+<script src="js/looks.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +18,8 @@
 <header>
   <div class="wrap bar">
     <a class="logo" href="#top" aria-label="Ironbark Hollow Builders, home">
-      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#ff5a1f"/><path d="M7 21 20 10l13 11" fill="none" stroke="#1b1d20" stroke-width="4" stroke-linejoin="round"/><path d="M12 31h16M15 24h10M20 24v7" stroke="#1b1d20" stroke-width="4"/></svg>
-      <span>Ironbark Hollow<small>Builders</small></span>
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect class="lg-bg" width="40" height="40" rx="8" fill="#ff5a1f"/><path class="lg-fg" d="M7 21 20 10l13 11" fill="none" stroke="#1b1d20" stroke-width="4" stroke-linejoin="round"/><path class="lg-fg" d="M12 31h16M15 24h10M20 24v7" stroke="#1b1d20" stroke-width="4"/></svg>
+      <img class="biz-logo" id="biz-logo" alt="" hidden><span><span id="biz-name">Ironbark Hollow</span><small id="biz-sub">Builders</small></span>
     </a>
     <nav aria-label="Main"><div class="scroll">
       <a href="#walkthrough">3D walkthrough</a><a href="#services">Services</a><a href="#process">Process</a><a href="#projects">Projects</a><a href="#video">On site</a><a href="#contact">Contact</a>
@@ -29,15 +30,17 @@
 
 <main id="top">
   <section class="hero" id="walkthrough">
+    <div class="hero-bg" aria-hidden="true"><video id="hero-vid" muted loop playsinline preload="none" data-src="media/jobsite.mp4"></video></div>
     <div class="wrap hero-grid">
-      <div>
+      <div class="hero-copy">
+        <p class="badge"><i></i>Every home built in 3D first</p>
         <h1>Walk through your home before we pour the slab.</h1>
         <p>We model every build in 3D first. You walk the rooms on your phone, change your mind for free, and we build exactly what you approved.</p>
         <div class="ctas">
           <a class="btn solid" href="#contact">Start your project</a>
           <a class="btn" href="#projects">See sample projects</a>
         </div>
-        <p class="note">Ironbark Hollow Builders is a fictional company. This site is a demo of what a builder's website can do.</p>
+        <p class="note" id="biz-note">Ironbark Hollow Builders is a fictional company. This site is a demo of what a builder's website can do.</p>
       </div>
 
       <div id="viewer" data-mode="orbit" aria-label="Interactive 3D model of a house">
@@ -86,9 +89,15 @@
     </div>
   </section>
 
+  <div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+
+  <section class="stats" aria-label="At a glance">
+    <div class="wrap stat-grid" id="stats"></div>
+  </section>
+
   <section id="services">
     <div class="wrap">
-      <h2>What we build</h2>
+      <h2 class="rv">What we build</h2>
       <p class="lead">One crew from first sketch to final walkthrough, with a 3D model of your project at every step.</p>
       <div class="services" id="svc-list"></div>
     </div>
@@ -96,17 +105,17 @@
 
   <section class="process" id="process">
     <div class="wrap">
-      <h2>A custom home in about ten months</h2>
+      <h2 class="rv">A custom home in about ten months</h2>
       <p class="lead">Typical timeline for a 2,000 to 2,800 sq ft home. Permits and weather move the dates; your 3D walkthrough happens before anything is ordered.</p>
       <div class="gantt" id="gantt"></div>
       <div class="axis" aria-hidden="true"><span>Month 1</span><span>Month 5</span><span>Month 10</span></div>
-      <p class="note" style="color:#c2d3ea;margin-top:18px">Sample timeline for this demo.</p>
+      <p class="note">Sample timeline for this demo.</p>
     </div>
   </section>
 
   <section id="projects">
     <div class="wrap">
-      <h2>Recent projects</h2>
+      <h2 class="rv">Recent projects</h2>
       <p class="lead">Tap a project to see its colors on the 3D house above.</p>
       <div class="cnav"><button type="button" id="prev" aria-label="Previous project">‹</button><button type="button" id="next" aria-label="Next project">›</button></div>
       <div class="carousel" id="carousel" tabindex="0" aria-label="Projects"></div>
@@ -116,7 +125,7 @@
 
   <section class="video" id="video">
     <div class="wrap">
-      <h2>On site, every week</h2>
+      <h2 class="rv">On site, every week</h2>
       <p class="lead">Drone flyovers and jobsite clips go here, so clients can watch their build without driving out.</p>
       <div class="vgrid">
         <div class="vframe" id="vframe">
@@ -141,16 +150,23 @@
             <li>Drone passes over the lot at the key stages</li>
             <li>Plays inline on iPhone, Android and desktop browsers</li>
           </ul>
-          <p class="note" style="color:#9a9ea4">Sample construction footage. Tap the speaker icon for sound.</p>
+          <p class="note">Sample construction footage. Tap the speaker icon for sound.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-in rv">
+      <h2>Walk through your next home before it exists.</h2>
+      <div class="ctas"><a class="btn solid" href="#contact">Get an estimate</a><a class="btn" href="#walkthrough">Try the 3D walkthrough</a></div>
     </div>
   </section>
 
   <section id="contact">
     <div class="wrap contact-grid">
       <div>
-        <h2>Tell us about your project</h2>
+        <h2 class="rv">Tell us about your project</h2>
         <p class="lead">We reply within two business days with a rough number and a time to walk your lot.</p>
         <div class="facts">
           <div><b>Phone</b><span>(555) 010-0142</span></div>
@@ -175,8 +191,8 @@
 
 <footer>
   <div class="wrap">
-    <p><b style="color:#fff">Ironbark Hollow Builders</b> is a fictional company. Demo site built by Localacct21.</p>
-    <p>3D model drawn in code with <a href="https://threejs.org">three.js</a> (MIT license).</p>
+    <p><span id="biz-foot"><b class="fstrong">Ironbark Hollow Builders</b> is a fictional company.</span> Demo site built by Localacct21.</p>
+    <p>3D model drawn in code with <a href="https://threejs.org">three.js</a> (MIT license). <a href="styles.html">All 7 styles</a></p>
   </div>
 </footer>
 

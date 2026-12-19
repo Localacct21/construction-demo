@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-page="gallery">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick a style · Ironbark Hollow Builders demo</title>
+<meta name="claude:search" content="A gallery of seven website styles for a demo home builder site, each shown as a small mock-up with its colors and fonts. Visitors open a style to try it or choose it to send their pick. Like a theme or template picker.">
+<meta name="description" content="Seven complete looks for the same construction company demo site. Pick one to open it.">
+<meta name="theme-color" content="#f3f3f1">
+<script src="js/looks.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body{background:#f3f3f1;color:#16181b;font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .g-top{padding:clamp(28px,5vw,56px) 0 8px}
+  .g-top h1{font:800 clamp(30px,4.6vw,48px)/1.08 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;text-transform:none;margin:0 0 10px}
+  .g-top p{color:#4d535b;font-size:18px;margin:0 0 6px}
+  .g-top a{font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;padding:24px 0 64px}
+  .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.07);display:flex;flex-direction:column}
+  .card .info{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h2{font:800 22px/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;margin:0;display:flex;align-items:center;gap:10px}
+  .card h2 small{font-size:12px;font-weight:700;color:#6b7179;background:#f0f1f3;border-radius:999px;padding:4px 8px}
+  .card p{margin:0;color:#4d535b;font-size:14.5px}
+  .card .fonts{font-size:13px;color:#6b7179}
+  .card .sws{display:flex;gap:6px}
+  .card .sws i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+  .card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+  .gb{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:12px;border:2px solid #16181b;color:#16181b;background:#fff;font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none}
+  .gb.main{background:#16181b;color:#fff}
+  .gb:focus-visible{outline:3px solid #6cb4ff;outline-offset:2px}
+
+  /* mini mockup drawn with each look's own variables */
+  .mock{display:block;text-decoration:none;color:var(--ink);background:var(--bg);font-family:var(--font);font-weight:var(--body-w);aspect-ratio:16/11;overflow:hidden;position:relative;border-bottom:1px solid #e6e7e9}
+  .mock[data-look=blueprint]{background-image:linear-gradient(rgba(234,241,251,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(234,241,251,.07) 1px,transparent 1px);background-size:12px 12px}
+  .m-hdr{display:flex;align-items:center;gap:7px;height:15%;padding:0 5%;background:var(--hdr);color:var(--hdr-ink);border-bottom:calc(var(--hdr-lw)*.6) solid var(--hdr-line)}
+  .m-hdr svg{width:16px;height:16px;flex:none}
+  .m-hdr .lg-bg{fill:var(--logo-bg)}.m-hdr .lg-fg{stroke:var(--logo-fg)}
+  .m-name{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--htt);letter-spacing:var(--hls);font-size:10.5px;white-space:nowrap}
+  .m-nav{flex:1;display:flex;justify-content:flex-end;gap:6px}
+  .m-nav i{width:18px;height:4px;border-radius:2px;background:var(--hdr-link);opacity:.6}
+  .m-btn,.m-cta{display:inline-block;background:var(--hi);color:var(--hi-ink);border-radius:var(--btn-r);font-family:var(--btn-font);font-weight:var(--btn-w);text-transform:var(--btn-tt);letter-spacing:var(--btn-ls);font-size:8.5px;padding:4px 8px;white-space:nowrap}
+  .m-hero{height:62%;position:relative;display:grid;grid-template-columns:4fr 6fr;gap:5%;align-items:center;padding:3% 5%;background:var(--hero);background-image:var(--hero-img);color:var(--hero-ink)}
+  .m-h{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--htt);letter-spacing:var(--hls);line-height:var(--hlh);font-size:clamp(12px,1.35vw,15px);margin-bottom:6px}
+  .m-p{font-size:8px;line-height:1.4;color:var(--hero-muted);margin-bottom:7px}
+  .m-cta{background:var(--hero-btn);color:var(--hero-btn-ink)}
+  .m-view{height:100%;border-radius:calc(var(--r-lg)*.5);overflow:hidden;border:var(--vborder);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  .mock[data-look=caution] .m-view{box-shadow:5px 5px 0 #111;border-width:2px}
+  .m-view svg{width:100%;height:100%;display:block}
+  .m-view .sky{fill:var(--sky)}
+  .mock[data-look=heritage] .m-hero,.mock[data-look=luxe] .m-hero{grid-template-columns:1fr;grid-template-rows:auto 1fr;text-align:center;gap:4%;padding:3% 9% 0}
+  .mock[data-look=heritage] .m-p,.mock[data-look=luxe] .m-p{display:none}
+  .mock[data-look=heritage] .m-view,.mock[data-look=luxe] .m-view{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .mock[data-look=coastal] .m-copy,.mock[data-look=timber] .m-copy{order:2}
+  .mock[data-look=coastal] .m-hero,.mock[data-look=timber] .m-hero{grid-template-columns:6fr 4fr}
+  .m-tick{height:6%;background:var(--tick);color:var(--tick-ink);font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--htt);font-size:7px;line-height:1;display:flex;align-items:center;gap:8px;padding:0 5%;white-space:nowrap;overflow:hidden}
+  .m-band{height:17%;background:var(--band);background-image:var(--band-img);background-size:12px 12px;padding:4% 5%;display:grid;gap:4px;align-content:center}
+  .mock[data-look=caution] .m-band{border-top:6px solid #111;border-image:repeating-linear-gradient(-45deg,#ffd400 0 7px,#111 7px 14px) 6}
+  .m-band i{display:block;height:5px;border-radius:var(--track-r);background:var(--band-bar)}
+  .m-band i:nth-child(2){background:var(--band-key)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="g-top">
+    <h1>Pick a style for your website</h1>
+    <p>One demo site, seven complete looks. Each one changes the colors, fonts, layout and the 3D model's palette. Open any style to try the full site, then send your choice from the Styles button.</p>
+    <p><a href="index.html">Back to the demo site</a></p>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+(function () {
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var logo = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect class="lg-bg" width="40" height="40" rx="8"/><path class="lg-fg" d="M7 21 20 10l13 11" fill="none" stroke-width="4" stroke-linejoin="round"/><path class="lg-fg" d="M12 31h16M15 24h10M20 24v7" stroke-width="4"/></svg>';
+  var house = function (t) {
+    return '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect class="sky" width="160" height="100"/><rect y="74" width="160" height="26" fill="#6f8f4e"/>' +
+      '<rect x="40" y="46" width="80" height="30" fill="' + t.siding + '"/>' +
+      '<path d="M34 48 80 22l46 26" fill="' + t.roof + '" stroke="' + t.roof + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<rect x="50" y="54" width="10" height="12" fill="#a9cde6" stroke="' + t.trim + '" stroke-width="2"/>' +
+      '<rect x="100" y="54" width="10" height="12" fill="#a9cde6" stroke="' + t.trim + '" stroke-width="2"/>' +
+      '<rect x="75" y="58" width="10" height="18" fill="' + t.trim + '"/>' +
+      '<circle cx="138" cy="62" r="10" fill="#4f7a3a"/><rect x="18" y="30" width="3" height="46" fill="' + t.accent + '"/><rect x="8" y="30" width="26" height="3" fill="' + t.accent + '"/></svg>';
+  };
+  document.getElementById('grid').innerHTML = window.IHB_LOOKS.map(function (l, i) {
+    var href = 'index.html' + (i ? '?look=' + l.id : '');
+    return '<article class="card">' +
+      '<a class="mock" data-look="' + l.id + '" href="' + href + '" aria-label="Open the ' + esc(l.name) + ' style">' +
+        '<div class="m-hdr">' + logo + '<span class="m-name">Ironbark Hollow</span><span class="m-nav"><i></i><i></i><i></i></span><span class="m-btn">Estimate</span></div>' +
+        '<div class="m-hero"><div class="m-copy"><div class="m-h">Walk through your home before we pour the slab.</div><div class="m-p">We model every build in 3D first.</div><span class="m-cta">Start your project</span></div>' +
+        '<div class="m-view">' + house(l.three) + '</div></div>' +
+        '<div class="m-tick" aria-hidden="true">Custom homes ✦ 3D walkthroughs ✦ Additions ✦ Renovations ✦ Site work</div><div class="m-band"><i style="width:30%"></i><i style="width:55%;margin-left:18%"></i><i style="width:70%;margin-left:28%"></i></div>' +
+      '</a>' +
+      '<div class="info"><h2>' + esc(l.name) + (i ? '' : ' <small>Original</small>') + '</h2><p>' + esc(l.mood) + '</p>' +
+        '<div class="sws" aria-hidden="true">' + l.sw.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div>' +
+        '<div class="fonts">Type: ' + esc(l.fonts) + '</div>' +
+        '<div class="acts"><a class="gb" href="' + href + '">Try it</a><a class="gb main" href="index.html?look=' + l.id + '&amp;pick=1">Choose this style</a></div></div>' +
+      '</article>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
