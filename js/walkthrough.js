@@ -51,8 +51,14 @@
     scene.add(sun);
 
     const house = window.buildHouse(T);
-    const G = house.groups, F = house.dims.F;
-    Object.values(G).forEach(g => scene.add(g));
+    house.view = { noun: 'house', orbit: { theta: 0.7, phi: 1.05, r: 26, tx: 0, ty: house.dims.F + 1.2, tz: 0 }, walk: { x: -1.4, z: 10.5, yaw: 0 }, phases: true, roof: true, stops: null };
+    let cur = house, G = house.groups, F = house.dims.F;
+    const live = [];
+    const showScene = sc => {
+      live.splice(0).forEach(o => scene.remove(o));
+      Object.values(sc.groups).concat(sc.extra || []).forEach(o => { scene.add(o); live.push(o); });
+    };
+    showScene(house);
     [[-3.4, -2.3, 6], [-3.6, 1.8, 5], [4.2, 2.2, 4], [3.4, -2.3, 3]].forEach(p => {
       const l = new T.PointLight(0xffe3b8, p[2], 7, 2);
       l.position.set(p[0], F + 2.4, p[1]);
@@ -113,12 +119,14 @@
     }
 
     function syncUI() {
+      const noun = cur.view.noun;
       const t = {
-        orbit: coarse ? 'Swipe sideways to turn the house. Use + and − to zoom.' : 'Drag to turn the house. Scroll or use + and − to zoom.',
+        orbit: coarse ? 'Swipe sideways to turn the ' + noun + '. Use + and − to zoom.' : 'Drag to turn the ' + noun + '. Scroll or use + and − to zoom.',
         walk: coarse ? 'Left thumb moves you. Drag on the right side to look around.' : 'W A S D or arrow keys to walk, Shift to hurry, drag to look.',
         tour: 'Sit back. Tap Walk at any time to take over.'
       }[S.mode];
       help.textContent = t;
+      root.querySelector('#roof-toggle').hidden = !cur.view.roof;
       root.querySelector('#roof-toggle').setAttribute('aria-pressed', S.roof);
       root.querySelector('#roof-toggle').disabled = S.mode !== 'orbit' || S.phase !== 'finished';
     }
@@ -126,8 +134,8 @@
     root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
     root.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => { S.lapse = null; setPhase(b.dataset.phase, true); }));
     root.querySelector('#roof-toggle').addEventListener('click', () => { S.roof = !S.roof; setPhase(S.phase); });
-    root.querySelector('#zoom-in').addEventListener('click', () => { S.orbit.r = Math.max(8, S.orbit.r * 0.82); S.orbit.idle = 0; });
-    root.querySelector('#zoom-out').addEventListener('click', () => { S.orbit.r = Math.min(60, S.orbit.r * 1.22); S.orbit.idle = 0; });
+    root.querySelector('#zoom-in').addEventListener('click', () => { S.orbit.r = Math.max(2.5, S.orbit.r * 0.82); S.intro = null; S.orbit.idle = 0; });
+    root.querySelector('#zoom-out').addEventListener('click', () => { S.orbit.r = Math.min(60, S.orbit.r * 1.22); S.intro = null; S.orbit.idle = 0; });
     root.querySelector('#timelapse').addEventListener('click', () => {
       setMode('orbit');
       S.lapse = { t: 0, step: 0 };
@@ -171,6 +179,7 @@
       }
       pts.set(e.pointerId, p);
       S.orbit.idle = 0;
+      S.intro = null;
       if (pts.size === 2 && S.mode === 'orbit') {
         const [a, b] = [...pts.values()];
         S.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), r: S.orbit.r };
@@ -185,7 +194,7 @@
         if (S.pinch && pts.size === 2) {
           const [a, b] = [...pts.values()];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
-          S.orbit.r = Math.min(60, Math.max(8, S.pinch.r * S.pinch.d / Math.max(d, 1)));
+          S.orbit.r = Math.min(60, Math.max(2.5, S.pinch.r * S.pinch.d / Math.max(d, 1)));
           return;
         }
         S.orbit.theta -= dx * 0.008;
@@ -214,7 +223,8 @@
     canvas.addEventListener('wheel', e => {
       if (S.mode !== 'orbit') return;
       e.preventDefault();
-      S.orbit.r = Math.min(60, Math.max(8, S.orbit.r * (1 + Math.sign(e.deltaY) * 0.1)));
+      S.intro = null;
+      S.orbit.r = Math.min(60, Math.max(2.5, S.orbit.r * (1 + Math.sign(e.deltaY) * 0.1)));
       S.orbit.idle = 0;
     }, { passive: false });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -238,7 +248,7 @@
     const R = 0.26;
     const hits = (x, z) => {
       if (S.phase === 'foundation') return false;
-      return house.colliders.some(c => (c.kind === 'wall' || S.phase === 'finished') &&
+      return cur.colliders.some(c => (c.kind === 'wall' || S.phase === 'finished') &&
         x + R > c.minX && x - R < c.maxX && z + R > c.minZ && z - R < c.maxZ);
     };
     function move(dt) {
@@ -258,7 +268,7 @@
     }
 
     /* ---------- guided tour ---------- */
-    const stops = [
+    const HOUSE_STOPS = [
       { p: [-1.4, 10.5], l: [-1.4, 0], name: 'Front walk' },
       { p: [-1.4, 3.7], l: [-3.6, 1.6] },
       { p: [-2.45, 1.0], l: [-3.6, -3.4] },
@@ -278,6 +288,7 @@
       { p: [0.2, -2.2], l: [-0.1, -6] },
       { p: [-0.1, -7.2], l: [-0.1, 0] }
     ];
+    let stops = HOUSE_STOPS;
     function startTour() {
       const w = S.walk; w.x = stops[0].p[0]; w.z = stops[0].p[1];
       w.yaw = Math.atan2(-(stops[0].l[0] - w.x), -(stops[0].l[1] - w.z)); w.pitch = -0.05;
@@ -322,10 +333,21 @@
         else if (S.lapse.step === 1 && S.lapse.t > 4.8) { S.lapse.step = 2; setPhase('finished', true); }
         else if (S.lapse.step === 2 && S.lapse.t > 6.5) S.lapse = null;
       }
-      if (G.props.visible && !reduceMotion) house.jib.rotation.y = Math.sin(clock.elapsedTime * 0.15) * 0.9 + 0.6;
+      if (cur.tick && !reduceMotion) cur.tick(dt, clock.elapsedTime);
+      if (G.props.visible && !reduceMotion && cur.jib) cur.jib.rotation.y = Math.sin(clock.elapsedTime * 0.15) * 0.9 + 0.6;
 
       if (S.mode === 'orbit') {
         const o = S.orbit;
+        if (S.intro) {
+          /* opening camera move: start close on one detail, then pull back to the whole scene */
+          const it = S.intro; it.t += dt;
+          const k = Math.min(1, Math.max(0, (it.t - it.delay) / it.dur)), e = k * k * (3 - 2 * k);
+          const L = (a, b) => a + (b - a) * e;
+          o.theta = L(it.from.theta, it.to.theta); o.phi = L(it.from.phi, it.to.phi); o.r = L(it.from.r, it.to.r);
+          o.target.set(L(it.from.tx, it.to.tx), L(it.from.ty, it.to.ty), L(it.from.tz, it.to.tz));
+          o.idle = 0;
+          if (k >= 1) S.intro = null;
+        }
         o.idle += dt;
         if ((o.idle > 3 || S.lapse) && !reduceMotion && !pts.size) o.theta += dt * (S.lapse ? 0.35 : 0.12);
         camera.position.set(
@@ -337,13 +359,13 @@
       } else {
         if (S.mode === 'walk') move(dt); else stepTour(dt);
         const w = S.walk;
-        const targetY = (house.onSlab(w.x, w.z) ? F : 0) + w.eye;
+        const targetY = (cur.onSlab(w.x, w.z) ? F : 0) + w.eye;
         camera.position.x = w.x; camera.position.z = w.z;
         camera.position.y += (targetY - camera.position.y) * Math.min(1, dt * 10);
         if (Math.abs(targetY - camera.position.y) > 2) camera.position.y = targetY;
         look.set(w.x - Math.sin(w.yaw) * Math.cos(w.pitch), camera.position.y + Math.sin(w.pitch), w.z - Math.cos(w.yaw) * Math.cos(w.pitch));
         camera.lookAt(look);
-        const room = house.roomAt(w.x, w.z);
+        const room = cur.roomAt(w.x, w.z);
         if (room !== lastRoom) { hud.textContent = room; hud.hidden = false; lastRoom = room; }
       }
 
@@ -384,10 +406,41 @@
       scene.background.set(t.sky);
       scene.fog.color.set(t.sky);
       house.mats.orange.color.set(t.accent);
+      if (cur.mats && cur.mats.orange) cur.mats.orange.color.set(t.accent);
       setHouse(pal || t);
     };
     window.ihbLook = applyLook;
-    window.ihbAccent = c => house.mats.orange.color.set(c);
+    window.ihbAccent = c => { house.mats.orange.color.set(c); if (cur.mats && cur.mats.orange) cur.mats.orange.color.set(c); };
+
+    /* business types: each gets its own scene, built the first time it is shown */
+    const built = { house };
+    window.ihbScene = id => {
+      const make = window.IHB_SCENES && window.IHB_SCENES[id];
+      const next = built[id] || (id === 'house' ? house : make ? (built[id] = make(T, house)) : null);
+      if (!next || next === cur) return;
+      cur = next; G = cur.groups; F = cur.dims.F || 0;
+      stops = cur.view.stops || HOUSE_STOPS;
+      showScene(cur);
+      const v = cur.view;
+      Object.assign(S.orbit, { theta: v.orbit.theta, phi: v.orbit.phi, r: v.orbit.r, idle: 0 });
+      S.orbit.target.set(v.orbit.tx, v.orbit.ty, v.orbit.tz);
+      S.roof = true;
+      S.intro = null;
+      if (v.intro && !reduceMotion) {
+        const f = v.intro.from;
+        S.intro = { t: 0, delay: v.intro.delay || 1, dur: v.intro.dur || 4.5, from: f, to: v.orbit };
+        Object.assign(S.orbit, { theta: f.theta, phi: f.phi, r: f.r });
+        S.orbit.target.set(f.tx, f.ty, f.tz);
+      }
+      if (cur.reset) cur.reset();
+      Object.assign(S.walk, { x: v.walk.x, z: v.walk.z, yaw: v.walk.yaw, pitch: -0.05 });
+      S.lapse = null; S.grow = [];
+      Object.values(G).forEach(gr => { gr.scale.y = 1; });
+      const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim();
+      if (hi && cur.mats && cur.mats.orange) { try { cur.mats.orange.color.set(hi); } catch (e) { } }
+      setPhase('finished');
+      setMode('orbit');
+    };
     applyLook(document.documentElement.getAttribute('data-look'));
 
     /* palettes from the projects section */

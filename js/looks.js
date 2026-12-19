@@ -2,7 +2,8 @@
    Loaded in <head> so the chosen look is set before the page paints.
    A look is picked from ?look=<id> in the address, so every look has its own shareable link. */
 
-/* Where "Send my choice" goes. Change this one block to switch routes:
+/* Where "Send me this style" goes (see docs/DECISIONS.md, "Send step").
+   Keep mailParts in this split form; don't write the address out. Change this one block to switch routes:
    mode 'code'  : the visitor copies their choice and sends it to you however they reach you.
    mode 'email' : opens the visitor's email app. The address is kept as reversed pieces in `mailParts` and
                   only put together when the visitor taps Send, so bots that read the page code don't see it.
@@ -59,7 +60,7 @@ window.IHB_LOOKS = [
 
   var start = byId(params.get('look')) || LOOKS[0];
   var h = parseInt(params.get('house'), 10);
-  var S = window.IHB_STATE = { look: start.id, house: isNaN(h) ? -1 : h };
+  var S = window.IHB_STATE = { look: start.id, house: isNaN(h) ? -1 : h, biz: params.get('biz') || '' };
   html.setAttribute('data-look', start.id);
   loadFonts(start.fontQ);
 
@@ -73,6 +74,7 @@ window.IHB_LOOKS = [
       var p = new URLSearchParams(location.search);
       if (S.look === LOOKS[0].id) p.delete('look'); else p.set('look', S.look);
       if (S.house >= 0) p.set('house', S.house); else p.delete('house');
+      if (S.biz && S.biz !== 'construction') p.set('biz', S.biz); else p.delete('biz');
       p.delete('pick');
       var qs = p.toString();
       history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
@@ -80,7 +82,9 @@ window.IHB_LOOKS = [
   };
   var linkFor = function () {
     var base = location.href.split('#')[0].split('?')[0];
-    var q = ['look=' + S.look];
+    var q = [];
+    if (S.biz && S.biz !== 'construction') q.push('biz=' + S.biz);
+    q.push('look=' + S.look);
     if (S.house >= 0) q.push('house=' + S.house);
     return base + '?' + q.join('&');
   };
@@ -88,7 +92,8 @@ window.IHB_LOOKS = [
     var P = window.IHB_PROJECTS;
     return P && S.house >= 0 && P[S.house] ? P[S.house].name : '';
   };
-  var codeFor = function () { return 'IHB-' + S.look.toUpperCase() + (S.house >= 0 ? '-H' + (S.house + 1) : ''); };
+  var codeFor = function () { return 'IHB-' + (S.biz || 'construction').toUpperCase() + '-' + S.look.toUpperCase(); };
+  var bizLabel = function () { var b = window.IHB_BIZ; return b && b.label ? b.label : 'Construction'; };
 
   window.IHB = {
     setLook: function (id) {
@@ -110,7 +115,7 @@ window.IHB_LOOKS = [
       syncUrl();
       document.dispatchEvent(new CustomEvent('ihb:change'));
     },
-    byId: byId, link: linkFor, code: codeFor, projectName: projectName
+    byId: byId, link: linkFor, code: codeFor, projectName: projectName, sync: syncUrl, bizLabel: bizLabel
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -128,7 +133,7 @@ window.IHB_LOOKS = [
     fab.className = 'lk-fab';
     fab.setAttribute('aria-expanded', 'false');
     fab.setAttribute('aria-controls', 'lk-panel');
-    fab.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Styles</span>';
+    fab.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Customize</span>';
 
     var panel = document.createElement('div');
     panel.className = 'lk-panel';
@@ -138,15 +143,19 @@ window.IHB_LOOKS = [
     panel.hidden = true;
     var sendLabel = SEND.mode === 'email' && SEND.mailParts ? 'Email my choice' : SEND.mode === 'form' && SEND.formAction ? 'Send my choice' : 'Copy my choice';
     panel.innerHTML =
-      '<div class="lk-top"><div><h2>Pick a style</h2><p>Same site, ' + LOOKS.length + ' different looks. Tap one to try it on this page.</p></div>' +
+      '<div class="lk-top"><div><h2>Pick your business</h2><p>Each one swaps the words, services and pictures.</p></div>' +
       '<button type="button" class="lk-x" aria-label="Close">×</button></div>' +
+      '<div class="lk-biz" role="group" aria-label="Business type">' + (window.IHB_INDUSTRIES || []).map(function (b) {
+        return '<button type="button" class="lk-chip" data-biz-id="' + b.id + '" aria-pressed="false">' + esc(b.name) + '</button>';
+      }).join('') + '</div>' +
+      '<hr><h2>Pick a style</h2><p>' + LOOKS.length + ' different looks. Tap one to try it on this page.</p>' +
       '<ul class="lk-list">' + LOOKS.map(function (l) {
         return '<li><button type="button" class="lk-opt" data-look-id="' + l.id + '" aria-pressed="false">' +
           '<span class="sw" aria-hidden="true">' + l.sw.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
           '<span><b data-look="' + l.id + '" style="font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--htt);letter-spacing:var(--hls);color:#16181b">' + esc(l.name) + '</b><span>' + esc(l.mood) + '</span></span>' +
           '<span class="ck" aria-hidden="true">✓</span></button></li>';
       }).join('') + '</ul>' +
-      '<div class="lk-row"><a class="lk-btn" href="styles.html">See all styles side by side</a></div>' +
+      '<div class="lk-row"><a class="lk-btn" id="lk-gallery" href="styles.html">See all styles side by side</a></div>' +
       '<hr>' +
       '<h2 id="lk-me-h">Make it yours</h2><p>Try your own business name, logo and color on this page. Your logo stays on your device; nothing is uploaded.</p>' +
       '<label>Business name<input id="lk-co" maxlength="40" autocomplete="organization" placeholder="Ironbark Hollow Builders"></label>' +
@@ -167,7 +176,7 @@ window.IHB_LOOKS = [
       '<p class="pitch-tag">This part is for you, not the builder</p>' +
       '<h2 id="pitch-h">Want a website like this for your business?</h2>' +
       '<p>Everything above is a demo for a made-up home builder. Pick the style you like, then send it to me and I\u2019ll build your own site in that style, with your name, photos and services.</p>' +
-      '<div class="pitch-style"><span class="sw" id="lk-sw" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><small>Your style</small><b id="lk-s-look"></b></div>' +
+      '<div class="pitch-style"><span class="sw" id="lk-sw" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><small>Your pick</small><b id="lk-s-look"></b></div>' +
       '<button type="button" class="lk-btn" id="lk-change">Change style</button></div>' +
       '<div class="lk-row" style="margin:-6px 0 18px"><button type="button" class="lk-btn" id="lk-try-me">Try your name and logo</button></div>' +
       '<p class="pitch-small">Link to this style, if you\u2019d rather send it yourself:</p>' +
@@ -193,10 +202,13 @@ window.IHB_LOOKS = [
       for (var i = 0; i < opts.length; i++) opts[i].setAttribute('aria-pressed', String(opts[i].getAttribute('data-look-id') === S.look));
       var d = fab.querySelectorAll('.dots i');
       for (var j = 0; j < d.length; j++) d[j].style.background = look.sw[j];
-      $('lk-s-look').textContent = look.name;
+      $('lk-s-look').textContent = look.name + ' \u00b7 ' + bizLabel();
+      var chips = panel.querySelectorAll('.lk-chip');
+      for (var q = 0; q < chips.length; q++) chips[q].setAttribute('aria-pressed', String(chips[q].getAttribute('data-biz-id') === (S.biz || 'construction')));
       var sw = $('lk-sw').querySelectorAll('i');
       for (var k = 0; k < sw.length; k++) sw[k].style.background = look.sw[k];
       $('lk-link').value = linkFor();
+      $('lk-gallery').setAttribute('href', 'styles.html' + (S.biz && S.biz !== 'construction' ? '?biz=' + S.biz : ''));
     };
     refresh();
     document.addEventListener('ihb:change', refresh);
@@ -225,6 +237,12 @@ window.IHB_LOOKS = [
       if (!panel.hidden && !panel.contains(e.target) && !fab.contains(e.target)) close(false);
     });
 
+    panel.querySelector('.lk-biz').addEventListener('click', function (e) {
+      var b = e.target.closest('.lk-chip');
+      if (!b || !window.IHB.setIndustry) return;
+      window.IHB.setIndustry(b.getAttribute('data-biz-id'));
+      $('lk-live').textContent = 'Business changed to ' + bizLabel();
+    });
     panel.querySelector('.lk-list').addEventListener('click', function (e) {
       var b = e.target.closest('.lk-opt');
       if (!b) return;
@@ -249,19 +267,21 @@ window.IHB_LOOKS = [
 
     /* make it yours: name, logo and brand color, all kept in this browser tab */
     var ME = window.IHB_ME = { name: '', logo: '', color: '' };
-    var orig = {
-      name: $('biz-name') ? $('biz-name').textContent : '', foot: $('biz-foot') ? $('biz-foot').innerHTML : '',
-      note: $('biz-note') ? $('biz-note').textContent : '', title: document.title
-    };
     var applyName = function () {
-      var n = ME.name;
-      if ($('biz-name')) $('biz-name').textContent = n || orig.name;
-      if ($('biz-sub')) $('biz-sub').hidden = !!n;
-      if ($('biz-foot')) { if (n) $('biz-foot').textContent = 'A website preview for ' + n + '.'; else $('biz-foot').innerHTML = orig.foot; }
-      if ($('biz-note')) $('biz-note').textContent = n ? 'A preview of what a website for ' + n + ' could look like.' : orig.note;
-      document.title = n || orig.title;
+      var n = ME.name, B = window.IHB_BIZ || { name: 'Ironbark Hollow', sub: 'Builders', full: 'Ironbark Hollow Builders', kind: 'builder' };
+      if ($('biz-name')) $('biz-name').textContent = n || B.name;
+      if ($('biz-sub')) { $('biz-sub').textContent = B.sub; $('biz-sub').hidden = !!n; }
+      if ($('biz-foot')) {
+        if (n) $('biz-foot').textContent = 'A website preview for ' + n + '.';
+        else { $('biz-foot').innerHTML = '<b class="fstrong"></b> is a fictional company.'; $('biz-foot').firstChild.textContent = B.full; }
+      }
+      if ($('biz-note')) $('biz-note').textContent = n ? 'A preview of what a website for ' + n + ' could look like.' : B.full + ' is a fictional company. This site is a demo of what a ' + B.kind + '\u2019s website can do.';
+      $('lk-co').placeholder = B.full;
+      document.title = n || B.full;
       if (n && !$('lk-biz').value) $('lk-biz').value = n;
     };
+    window.IHB.applyMe = applyName;
+    applyName();
     $('lk-co').addEventListener('input', function () { ME.name = this.value.trim().slice(0, 40); applyName(); });
     var lastLogo = '';
     $('lk-logo').addEventListener('change', function () {
@@ -306,6 +326,7 @@ window.IHB_LOOKS = [
       var lines = [
         'Hi, I\u2019d like a website in this style.',
         '',
+        'Business type: ' + bizLabel(),
         'Style: ' + look.name + ' (' + look.mood + ')',
         'See it: ' + linkFor(),
         'Style code: ' + codeFor(),
@@ -350,13 +371,13 @@ window.IHB_LOOKS = [
         }, function () {
           say('Your email app should open with your choice filled in. Press Send there.' + fallback);
         });
-        location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('I want a website like this: ' + byId(S.look).name + ' style') + '&body=' + encodeURIComponent(text);
+        location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('I want a website like this: ' + bizLabel() + ', ' + byId(S.look).name + ' style') + '&body=' + encodeURIComponent(text);
       } else if (SEND.mode === 'form' && SEND.formAction) {
         var btn = $('lk-send'); btn.disabled = true;
         fetch(SEND.formAction, {
           method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
           body: JSON.stringify({ code: codeFor(), style: byId(S.look).name, link: linkFor(),
-            name: $('lk-name').value.trim(), business: $('lk-biz').value.trim(), contact: $('lk-contact').value.trim(), note: $('lk-note').value.trim(), _subject: 'Website style: ' + codeFor() })
+            name: $('lk-name').value.trim(), business: $('lk-biz').value.trim(), type: bizLabel(), contact: $('lk-contact').value.trim(), note: $('lk-note').value.trim(), _subject: 'Website style: ' + codeFor() })
         }).then(function (r) {
           if (!r.ok) throw new Error(r.status);
           say('Sent. Thanks, your choice is on its way.');

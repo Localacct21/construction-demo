@@ -450,3 +450,27 @@ html.rv-on .svc.rv.in:hover,html.rv-on .proj.rv.in:hover{transform:translateY(-4
 .lk-colrow{display:flex;gap:8px;align-items:center}
 .lk-panel input[type=color]{flex:none;width:56px;height:46px;padding:3px;border-radius:10px;cursor:pointer}
 .lk-colrow .lk-btn{flex:1}
+
+/* ---------- business types ---------- */
+.showcase{display:none}
+[data-center=shop] #viewer{display:none}
+[data-center=shop] .showcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.sc-head{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;color:var(--hero-ink)}
+.sc-head b{font-family:var(--font-head);font-weight:var(--hw);text-transform:var(--htt);letter-spacing:var(--hls);font-size:22px}
+.sc-head span{font-size:13.5px;color:var(--hero-note)}
+.sc-item{background:var(--panel);color:var(--ink);border:var(--bw) var(--bstyle) var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--vshadow);display:flex;flex-direction:column;transition:transform .2s}
+.sc-item:hover{transform:translateY(-3px)}
+.sc-item svg{width:100%;height:auto;background:var(--sky)}
+.sc-item svg .sky{fill:var(--sky)}
+.sc-item>div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sc-item h3{font-size:16.5px;margin:0}
+.sc-item .price{margin:0;font-family:var(--font-head);font-weight:var(--hw);font-size:22px;color:var(--ink)}
+.chip-btn{margin-top:auto;align-self:flex-start;min-height:42px;padding:0 14px;border-radius:var(--btn-r);border:2px solid var(--hi);background:var(--hi);color:var(--hi-ink);font:var(--btn-w) 14.5px/1 var(--btn-font);letter-spacing:var(--btn-ls);text-transform:var(--btn-tt);cursor:pointer}
+.chip-btn[aria-pressed=true]{background:none;color:var(--ink)}
+@media(max-width:520px){[data-center=shop] .showcase{gap:10px}.sc-item>div{padding:10px}.sc-item h3{font-size:15px}.sc-item .price{font-size:19px}}
+html:not([data-biz=construction]) #viewer .vbar.bottom .seg,html:not([data-biz=construction]) #timelapse{display:none}
+.proj .btn:empty{display:none}
+
+.lk-biz{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.lk-chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #e3e5e8;background:#fff;color:#16181b;font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.lk-chip[aria-pressed=true]{background:#16181b;border-color:#16181b;color:#fff}

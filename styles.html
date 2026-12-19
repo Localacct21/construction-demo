@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pick a style · Ironbark Hollow Builders demo</title>
-<meta name="claude:search" content="A gallery of seven website styles for a demo home builder site, each shown as a small mock-up with its colors and fonts. Visitors open a style to try it or choose it to send their pick. Like a theme or template picker.">
 <meta name="description" content="Seven complete looks for the same construction company demo site. Pick one to open it.">
 <meta name="theme-color" content="#f3f3f1">
 <script src="js/looks.js"></script>
+<script src="js/industries.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/style.css">
@@ -17,6 +17,8 @@
   .g-top h1{font:800 clamp(30px,4.6vw,48px)/1.08 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;text-transform:none;margin:0 0 10px}
   .g-top p{color:#4d535b;font-size:18px;margin:0 0 6px}
   .g-top a{font-weight:700}
+  .g-biz{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px!important}
+  .g-biz .gb{flex:0 0 auto;min-height:42px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;padding:24px 0 64px}
   .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.07);display:flex;flex-direction:column}
   .card .info{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -65,7 +67,8 @@
 <main class="wrap">
   <div class="g-top">
     <h1>Pick a style for your website</h1>
-    <p>One demo site, seven complete looks. Each one changes the colors, fonts, layout and the 3D model's palette. Open any style to try the full site, then send your choice from the Styles button.</p>
+    <p class="g-biz" id="g-biz" aria-label="Business type"></p>
+    <p>Pick the business, then a look. Each style changes the colors, fonts, layout and the 3D model's palette. Open any style to try the full site, then send your choice from the Styles button.</p>
     <p><a href="index.html">Back to the demo site</a></p>
   </div>
   <div class="grid" id="grid"></div>
@@ -84,19 +87,27 @@
       '<rect x="75" y="58" width="10" height="18" fill="' + t.trim + '"/>' +
       '<circle cx="138" cy="62" r="10" fill="#4f7a3a"/><rect x="18" y="30" width="3" height="46" fill="' + t.accent + '"/><rect x="8" y="30" width="26" height="3" fill="' + t.accent + '"/></svg>';
   };
+  var biz = (function () { try { var v = new URLSearchParams(location.search).get('biz'); return v && /^[a-z]+$/.test(v) ? v : ''; } catch (e) { return ''; } })();
+  var INDS = window.IHB_INDUSTRIES || [];
+  var ind = INDS.filter(function (x) { return x.id === biz; })[0] || INDS[0];
+  if (ind && ind.id === 'construction') biz = '';
+  document.getElementById('g-biz').innerHTML = INDS.map(function (x) {
+    var on = x === ind;
+    return '<a class="gb' + (on ? ' main' : '') + '" href="styles.html' + (x.id === 'construction' ? '' : '?biz=' + x.id) + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(x.name) + '</a>';
+  }).join('');
   document.getElementById('grid').innerHTML = window.IHB_LOOKS.map(function (l, i) {
-    var href = 'index.html' + (i ? '?look=' + l.id : '');
+    var href = 'index.html?' + (biz ? 'biz=' + biz + '&amp;' : '') + 'look=' + l.id;
     return '<article class="card">' +
       '<a class="mock" data-look="' + l.id + '" href="' + href + '" aria-label="Open the ' + esc(l.name) + ' style">' +
-        '<div class="m-hdr">' + logo + '<span class="m-name">Ironbark Hollow</span><span class="m-nav"><i></i><i></i><i></i></span><span class="m-btn">Estimate</span></div>' +
-        '<div class="m-hero"><div class="m-copy"><div class="m-h">Walk through your home before we pour the slab.</div><div class="m-p">We model every build in 3D first.</div><span class="m-cta">Start your project</span></div>' +
+        '<div class="m-hdr">' + logo + '<span class="m-name">' + esc(ind ? ind.biz.name : 'Ironbark Hollow') + '</span><span class="m-nav"><i></i><i></i><i></i></span><span class="m-btn">Estimate</span></div>' +
+        '<div class="m-hero"><div class="m-copy"><div class="m-h">' + esc(ind ? ind.hero.h1 : '') + '</div><div class="m-p">' + esc(ind ? ind.hero.badge : '') + '</div><span class="m-cta">' + esc(ind ? ind.hero.c1 : 'Start') + '</span></div>' +
         '<div class="m-view">' + house(l.three) + '</div></div>' +
-        '<div class="m-tick" aria-hidden="true">Custom homes ✦ 3D walkthroughs ✦ Additions ✦ Renovations ✦ Site work</div><div class="m-band"><i style="width:30%"></i><i style="width:55%;margin-left:18%"></i><i style="width:70%;margin-left:28%"></i></div>' +
+        '<div class="m-tick" aria-hidden="true">' + esc(ind ? ind.ticker.slice(0, 5).join(' \u2726 ') : '') + '</div><div class="m-band"><i style="width:30%"></i><i style="width:55%;margin-left:18%"></i><i style="width:70%;margin-left:28%"></i></div>' +
       '</a>' +
       '<div class="info"><h2>' + esc(l.name) + (i ? '' : ' <small>Original</small>') + '</h2><p>' + esc(l.mood) + '</p>' +
         '<div class="sws" aria-hidden="true">' + l.sw.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div>' +
         '<div class="fonts">Type: ' + esc(l.fonts) + '</div>' +
-        '<div class="acts"><a class="gb" href="' + href + '">Try it</a><a class="gb main" href="index.html?look=' + l.id + '&amp;pick=1">Choose this style</a></div></div>' +
+        '<div class="acts"><a class="gb" href="' + href + '">Try it</a><a class="gb main" href="' + href + '&amp;pick=1">Choose this style</a></div></div>' +
       '</article>';
   }).join('');
 })();
