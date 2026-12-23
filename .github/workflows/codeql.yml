@@ -3,6 +3,11 @@
 # Runs on every push to main, on pull requests, and once a week.
 # Results show under the repo's Security tab > Code scanning, and the step
 # "List findings" prints a short summary in the run log as well.
+#
+# GitHub only accepts scan results from public repos (private repos need the
+# paid Code Security add-on). While this repo is private the scan still runs
+# and prints its findings in the log, but nothing is uploaded, so the run
+# doesn't fail. Once the repo is public, results upload as usual.
 name: CodeQL
 
 on:
@@ -26,8 +31,13 @@ jobs:
       security-events: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: actions/checkout@v7
+      - name: Check repo visibility
+        id: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "private=$(gh api "repos/${{ github.repository }}" --jq .private)" >> "$GITHUB_OUTPUT"
+      - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           # three.js is a vendored third-party library; scan our own code
@@ -35,10 +45,11 @@ jobs:
             paths-ignore:
               - vendor
           queries: security-extended
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
         with:
           category: /language:javascript-typescript
           output: sarif-results
+          upload: ${{ steps.repo.outputs.private == 'true' && 'never' || 'always' }}
       - name: List findings
         if: always()
         run: |
